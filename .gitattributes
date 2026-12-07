@@ -1,0 +1,2 @@
+assets/** -filter -text
+downloads/** -filter -text

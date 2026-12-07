@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PDP plans assembly sequences and part motions from CAD using parallel, multi-heuristic geometric search. Explore the method, results, and interactive 3D assembly sequences.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta property="og:title" content="PDP — Parallel Disassembly Planning">
+  <meta property="og:description" content="From assembled geometry to an assembly plan. Anonymous research project.">
+  <meta property="og:type" content="website">
+  <title>PDP — Parallel Disassembly Planning</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  <script type="module" src="viewer.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header container">
+    <a class="wordmark" href="index.html" aria-label="PDP home">PDP<span>Parallel Disassembly Planning</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#explore">Explore in 3D</a><a href="#method">Method</a><a href="#results">Results</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="paper-title">
+      <p class="eyebrow">Anonymous authors · Manuscript under review</p>
+      <h1 id="paper-title"><span class="hero-acronym">PDP</span>Lazy Geometric Search for<br class="desktop-break"> Parallel Disassembly Planning</h1>
+      <p class="hero-summary">From a finished CAD model to an assembly plan.<br>Find how the parts come apart. Reverse the motions to put them together.</p>
+      <div class="button-row"><a class="button primary" href="#explore">Explore the motions</a></div>
+      <figure class="hero-figure">
+        <img src="assets/images/overview.webp" alt="PDP assigns candidate parts to parallel workers, plans their extraction paths, and commits completed removals before repeating." width="1800" height="465" fetchpriority="high">
+        <figcaption>Search for several removals at once. Keep completed paths. Repeat on the smaller assembly.</figcaption>
+      </figure>
+      <dl class="facts"><div><dt>69</dt><dd>benchmark assemblies</dd></div><div><dt>2,282</dt><dd>prepared rigid parts</dd></div><div><dt>60 s</dt><dd>search budget per trial</dd></div><div><dt>81.2%</dt><dd>completion with 20 CPUs</dd></div></dl>
+    </section>
+
+    <section id="explore" class="section container" aria-labelledby="explore-title">
+      <div class="section-intro"><div><p class="eyebrow">Inspect a saved solution</p><h2 id="explore-title">Your viewpoint.<br>Your pace.</h2></div><p>Choose an assembly from the gallery, then press Play assembly. Drag to look around, or toggle automatic rotation. The sequence stops on the finished assembly.</p></div>
+      <div class="viewer" id="viewer" data-state="loading">
+        <div class="viewer-gallery-head">
+          <div><p class="eyebrow">Assembly gallery · 13 examples</p><h3 id="model-title">Thrust-vector mount</h3></div>
+          <div class="gallery-navigation"><span id="gallery-position" aria-live="polite">1 of 13</span><button class="small-button" id="previous-model" type="button" aria-label="Previous assembly" disabled>Previous</button><button class="small-button" id="next-model" type="button" aria-label="Next assembly">Next</button></div>
+        </div>
+        <div class="assembly-strip" id="assembly-strip" role="group" aria-label="Choose an assembly">
+          <button class="assembly-thumbnail" type="button" data-model="thrust-mount" data-title="Thrust-vector mount" data-parts="120" aria-pressed="true" aria-label="View Thrust-vector mount, 120 parts">
+            <img src="assets/images/assembly-50.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Thrust-vector mount</span><span class="thumbnail-parts">120 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="telescoping-climber" data-title="Telescoping climber" data-parts="132" aria-pressed="false" aria-label="View Telescoping climber, 132 parts">
+            <img src="assets/images/assembly-16.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Telescoping climber</span><span class="thumbnail-parts">132 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="gripper-platform" data-title="Gripper test platform" data-parts="52" aria-pressed="false" aria-label="View Gripper test platform, 52 parts">
+            <img src="assets/images/assembly-54.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Gripper test platform</span><span class="thumbnail-parts">52 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="dual-motor-gearbox" data-title="Dual-motor gearbox" data-parts="52" aria-pressed="false" aria-label="View Dual-motor gearbox, 52 parts">
+            <img src="assets/images/assembly-07.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Dual-motor gearbox</span><span class="thumbnail-parts">52 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="three-motor-gearbox" data-title="Three-motor gearbox" data-parts="37" aria-pressed="false" aria-label="View Three-motor gearbox, 37 parts">
+            <img src="assets/images/assembly-09.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Three-motor gearbox</span><span class="thumbnail-parts">37 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="through-bore-gearbox" data-title="Through-bore gearbox" data-parts="35" aria-pressed="false" aria-label="View Through-bore gearbox, 35 parts">
+            <img src="assets/images/assembly-27.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Through-bore gearbox</span><span class="thumbnail-parts">35 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="worm-gearbox" data-title="Worm-drive gearbox" data-parts="38" aria-pressed="false" aria-label="View Worm-drive gearbox, 38 parts">
+            <img src="assets/images/assembly-03.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Worm-drive gearbox</span><span class="thumbnail-parts">38 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="planetary-gearbox" data-title="Planetary gearbox" data-parts="10" aria-pressed="false" aria-label="View Planetary gearbox, 10 parts">
+            <img src="assets/images/assembly-26.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Planetary gearbox</span><span class="thumbnail-parts">10 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="bayonet-coupling" data-title="Bayonet coupling" data-parts="2" aria-pressed="false" aria-label="View Bayonet coupling, 2 parts">
+            <img src="assets/images/assembly-65.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Bayonet coupling</span><span class="thumbnail-parts">2 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="landing-leg" data-title="Landing-leg mechanism" data-parts="58" aria-pressed="false" aria-label="View Landing-leg mechanism, 58 parts">
+            <img src="assets/images/assembly-49.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Landing-leg mechanism</span><span class="thumbnail-parts">58 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="rack-pinion-gripper" data-title="Rack-and-pinion gripper" data-parts="40" aria-pressed="false" aria-label="View Rack-and-pinion gripper, 40 parts">
+            <img src="assets/images/assembly-58.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Rack-and-pinion gripper</span><span class="thumbnail-parts">40 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="inclined-crown" data-title="Four-axis inclined crown" data-parts="33" aria-pressed="false" aria-label="View Four-axis inclined crown, 33 parts">
+            <img src="assets/images/assembly-38.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Four-axis inclined crown</span><span class="thumbnail-parts">33 parts</span>
+          </button>
+          <button class="assembly-thumbnail" type="button" data-model="captive-slide" data-title="Compound-angle captive slide" data-parts="9" aria-pressed="false" aria-label="View Compound-angle captive slide, 9 parts">
+            <img src="assets/images/assembly-35.webp" alt="" width="240" height="150" loading="lazy">
+            <span class="thumbnail-title">Compound-angle captive slide</span><span class="thumbnail-parts">9 parts</span>
+          </button>
+        </div>
+        <div class="viewer-stage" id="viewer-stage">
+          <img class="viewer-fallback" id="viewer-fallback" src="assets/images/assembly-50.webp" width="800" height="500" alt="Thrust-vector-control mount in its assembled configuration">
+          <div class="viewer-message" id="viewer-message" role="status">Loading the interactive model…</div>
+          <p class="viewer-hint">Drag to orbit · Scroll or pinch to zoom</p>
+          <p class="part-status" id="part-status">Preparing assembly sequence…</p>
+        </div>
+        <div class="viewer-controls">
+          <div class="assembly-actions"><button class="play-button" id="time-play" type="button" aria-label="Play assembly" aria-pressed="false" disabled><span class="play-icon" aria-hidden="true">▷</span><span class="play-label">Play assembly</span></button><button class="small-button" id="reset-view" type="button" aria-label="Restart assembly from the beginning" disabled>Restart</button></div>
+          <div class="sequence-control"><div class="control-heading"><label for="time-range">Assembly progress</label><output id="time-value" for="time-range">0%</output></div><input id="time-range" type="range" min="0" max="100" step="0.01" value="0" disabled></div>
+          <button class="rotation-toggle" id="rotation-toggle" type="button" role="switch" aria-checked="true" aria-label="Rotate view automatically" disabled><span class="rotation-label">Rotate view</span><span class="switch-track" aria-hidden="true"><span></span></span><span class="rotation-state" aria-hidden="true">On</span></button>
+        </div>
+        <div class="viewer-bottom"><p><span class="swatch moving"></span>Moving part <span class="swatch stationary"></span><span id="stationary-label">Assembled parts</span></p><div class="playback-options"><button class="small-button" id="explode-view" type="button" aria-pressed="false" disabled>Explode assembly</button><label for="playback-speed">Speed <select id="playback-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></div>
+      </div>
+      <p class="figure-note">Assembly playback reverses saved PDP solutions. Explode assembly uses separately checked visualization motions to extract and park parts while keeping them all visible; extraction paths and ordering may be refined for this view. Playback timing is illustrative, not measured planning time or robot execution speed.</p>
+      <noscript><p>The interactive viewer needs JavaScript and WebGL. The figures and results remain available below.</p></noscript>
+    </section>
+
+    <section id="overview" class="section paper-overview">
+      <div class="container editorial-grid"><div><p class="eyebrow">The problem</p><h2>A CAD model shows<br>the destination.<br>Who plans the way there?</h2></div><div class="prose"><p>A finished design does not necessarily specify a feasible assembly order. Engineers must reason about which parts block an insertion, how an earlier operation changes access, and whether a part can pass through a tight clearance.</p><p>PDP tackles this geometric planning problem through disassembly. It searches for collision-checked removal motions directly on part geometry, then reverses the removals into an assembly sequence.</p><p>The method combines shared search across escape directions, deferred collision checks, and parallel queries for different parts. Its analysis establishes resolution completeness under the stated discretization and search assumptions, together with the conditions that allow independently found removals to compose.</p></div></div>
+    </section>
+
+    <section id="method" class="section container" aria-labelledby="method-title">
+      <div class="section-intro"><div><p class="eyebrow">How it works</p><h2 id="method-title">Search locally.<br>Make progress together.</h2></div><p>Two levels of search address two uncertainties: which way a part can escape, and which part can be removed next.</p></div>
+      <div class="method-grid">
+        <article><div class="method-glyph goals" aria-hidden="true"><span></span><i></i><i></i><i></i></div><h3>Several goals.<br>One shared search.</h3><p>Goal-directed queues explore different escape directions over the same motion-primitive graph. Thompson sampling prioritizes queues whose expansions make heuristic progress.</p></article>
+        <article><div class="method-glyph checks" aria-hidden="true"><i></i><i></i><i></i><span>✓</span></div><h3>Check motions<br>when they matter.</h3><p>Geometric primitives make successor poses available without simulation. Lazy validation postpones expensive collision checks until an incoming motion is selected for consideration.</p></article>
+        <article><div class="method-glyph workers" aria-hidden="true"><i></i><i></i><i></i><span></span></div><h3>Plan removals<br>in parallel.</h3><p>Workers attempt different parts against the same partial assembly. Removing parts only shrinks the obstacle set, allowing completed removals to be committed sequentially.</p></article>
+      </div>
+    </section>
+
+    <section id="results" class="section results-section" aria-labelledby="results-title">
+      <div class="container">
+        <div class="section-intro"><div><p class="eyebrow">Experimental results</p><h2 id="results-title">More completed plans.<br>Within the same search budget.</h2></div><p>On the prepared 69-assembly benchmark, twenty-CPU PDP completes 81.2% of trials, compared with 61.4% for the strongest evaluated baseline.</p></div>
+        <div class="result-summary"><div class="result-number"><strong>+19.8<span>percentage points</span></strong><p>Completion improvement over PEEL with twenty CPUs.</p></div><div class="completion-bars" aria-label="Primary completion percentages"><div class="bar-label"><span>PDP · 20 CPUs</span><strong>81.2%</strong></div><div class="bar-track"><div class="bar-fill pdp" style="width:81.2%"></div></div><div class="bar-label"><span>PEEL · 20 CPUs</span><strong>61.4%</strong></div><div class="bar-track"><div class="bar-fill peel" style="width:61.4%"></div></div><p>69 assemblies × 3 repetitions = 207 trials per configuration.</p></div></div>
+        <figure class="results-figure"><a href="assets/images/results.webp" aria-label="Open the full-resolution baseline results figure"><img src="assets/images/results.webp" alt="Comparison of completion percentages, relative search times on jointly solved assemblies, and completion over search time for PDP and the evaluated baselines." width="1897" height="747" loading="lazy"></a><figcaption>Baseline completion and search time. Timing excludes preprocessing; time percentages compare methods on their jointly solved assemblies. The paper details verification criteria, baseline adaptations, and resource conditions.</figcaption></figure>
+        <details class="ablation-details"><summary>Explore the component ablations</summary><figure><a href="assets/images/ablations.webp"><img src="assets/images/ablations.webp" alt="Component ablations comparing completion and relative search time with changes to lazy validation, goal selection, rotation, and queue scheduling." width="2727" height="855" loading="lazy"></a><figcaption>The ablations examine the contributions of lazy validation, multiple goals, rotational primitives, and adaptive queue selection. Full definitions and paired comparison sets are in the paper.</figcaption></figure></details>
+        <p class="figure-note">The benchmark includes prepared CAD mechanisms and constructed interfaces. These results concern the evaluated geometry and budgets; they are not a claim about every industrial assembly or physical robot execution.</p>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="benchmark-title">
+      <div class="section-intro"><div><p class="eyebrow">The benchmark</p><h2 id="benchmark-title">From compact couplings<br>to complex mechanisms.</h2></div><p>69 assemblies, 2,282 rigid parts, and models ranging from 2 to 201 parts. The selected examples below illustrate the range of geometry.</p></div>
+      <figure><img src="assets/images/benchmark.webp" alt="Eight benchmark examples: a follower arm, cycloidal drive, swerve module, worm gearbox, dual gearbox, inclined crown, captive slide, and bayonet coupling." width="1800" height="675" loading="lazy"><figcaption>Representative prepared assemblies. Colors distinguish parts; display scales vary.</figcaption></figure>
+    </section>
+
+  </main>
+  <footer class="site-footer container"><a class="wordmark" href="index.html">PDP</a><p>Anonymous research project · All demonstrations use saved planning results.</p><a href="assets/vendor/THREE-LICENSE.txt">Third-party license</a></footer>
+</body>
+</html>
