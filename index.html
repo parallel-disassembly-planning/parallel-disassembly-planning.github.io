@@ -35,7 +35,7 @@
         <img src="assets/images/overview.webp" alt="PDP assigns candidate parts to parallel workers, plans their extraction paths, and commits completed removals before repeating." width="1800" height="465" fetchpriority="high">
         <figcaption>Search for several removals at once. Keep completed paths. Repeat on the smaller assembly.</figcaption>
       </figure>
-      <dl class="facts"><div><dt>69</dt><dd>benchmark assemblies</dd></div><div><dt>2,282</dt><dd>prepared rigid parts</dd></div><div><dt>60 s</dt><dd>search budget per trial</dd></div><div><dt>81.2%</dt><dd>completion with 20 CPUs</dd></div></dl>
+      <dl class="facts"><div><dt>69</dt><dd>benchmark assemblies</dd></div><div><dt>2,282</dt><dd>rigid parts</dd></div><div><dt>60 s</dt><dd>search budget per trial</dd></div><div><dt>81.2%</dt><dd>completion with 20 CPUs</dd></div></dl>
     </section>
 
     <section id="explore" class="section container" aria-labelledby="explore-title">
@@ -131,17 +131,17 @@
 
     <section id="results" class="section results-section" aria-labelledby="results-title">
       <div class="container">
-        <div class="section-intro"><div><p class="eyebrow">Experimental results</p><h2 id="results-title">Results</h2></div><p>On the prepared 69-assembly benchmark, twenty-CPU PDP completes 81.2% of trials, compared with 61.4% for the strongest evaluated baseline.</p></div>
+        <div class="section-intro"><div><p class="eyebrow">Experimental results</p><h2 id="results-title">Results</h2></div><p>On the 69-assembly benchmark, twenty-CPU PDP completes 81.2% of trials, compared with 61.4% for the strongest evaluated baseline.</p></div>
         <div class="result-summary"><div class="result-number"><strong>+19.8<span>percentage points</span></strong><p>Completion improvement over PEEL with twenty CPUs.</p></div><div class="completion-bars" aria-label="Primary completion percentages"><div class="bar-label"><span>PDP · 20 CPUs</span><strong>81.2%</strong></div><div class="bar-track"><div class="bar-fill pdp" style="width:81.2%"></div></div><div class="bar-label"><span>PEEL · 20 CPUs</span><strong>61.4%</strong></div><div class="bar-track"><div class="bar-fill peel" style="width:61.4%"></div></div><p>69 assemblies × 3 repetitions = 207 trials per configuration.</p></div></div>
         <figure class="results-figure"><a href="assets/images/results.webp" aria-label="Open the full-resolution baseline results figure"><img src="assets/images/results.webp" alt="Comparison of completion percentages, relative search times on jointly solved assemblies, and completion over search time for PDP and the evaluated baselines." width="1897" height="747" loading="lazy"></a><figcaption>Baseline completion and search time. Timing excludes preprocessing; time percentages compare methods on their jointly solved assemblies. The paper details verification criteria, baseline adaptations, and resource conditions.</figcaption></figure>
         <details class="ablation-details"><summary>Component ablations</summary><figure><a href="assets/images/ablations.webp"><img src="assets/images/ablations.webp" alt="Component ablations comparing completion and relative search time with changes to lazy validation, goal selection, rotation, and queue scheduling." width="2727" height="855" loading="lazy"></a><figcaption>The ablations examine the contributions of lazy validation, multiple goals, rotational primitives, and adaptive queue selection. Full definitions and paired comparison sets are in the paper.</figcaption></figure></details>
-        <p class="figure-note">The benchmark includes prepared CAD mechanisms and constructed interfaces.</p>
+        <p class="figure-note">The benchmark includes CAD mechanisms and constructed interfaces.</p>
       </div>
     </section>
 
     <section class="section container" aria-labelledby="benchmark-title">
       <div class="section-intro"><div><p class="eyebrow">The benchmark</p><h2 id="benchmark-title">Benchmark assemblies</h2></div><p>69 assemblies, 2,282 rigid parts, and models ranging from 2 to 201 parts. The selected examples below illustrate the range of geometry.</p></div>
-      <figure><img src="assets/images/benchmark.webp" alt="Eight benchmark examples: a follower arm, cycloidal drive, swerve module, worm gearbox, dual gearbox, inclined crown, captive slide, and bayonet coupling." width="1800" height="675" loading="lazy"><figcaption>Representative prepared assemblies. Colors distinguish parts; display scales vary.</figcaption></figure>
+      <figure><img src="assets/images/benchmark.webp" alt="Eight benchmark examples: a follower arm, cycloidal drive, swerve module, worm gearbox, dual gearbox, inclined crown, captive slide, and bayonet coupling." width="1800" height="675" loading="lazy"><figcaption>Representative assemblies. Colors distinguish parts; display scales vary.</figcaption></figure>
     </section>
 
   </main>
