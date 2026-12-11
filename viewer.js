@@ -1,4 +1,6 @@
 import * as THREE from "./assets/vendor/three.module.min.js";
+import {createStudioLighting} from "./viewer-lighting.js";
+import {createDisplayGeometry} from "./viewer-geometry.js";
 
 const viewer = document.querySelector("#viewer");
 const stage = document.querySelector("#viewer-stage");
@@ -26,35 +28,32 @@ function fail(error) {
 
 async function start() {
   if (location.protocol === "file:") return;
-  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "low-power"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: "high-performance"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0xffffff, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   renderer.domElement.tabIndex = 0;
   renderer.domElement.setAttribute("role", "img");
   renderer.domElement.setAttribute("aria-label", "Interactive assembly. Use the assembly playback controls below, or drag to orbit and scroll to zoom.");
   stage.prepend(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x777088, 1.6));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4);
-  key.position.set(-8, -12, 16);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0xe9edff, .8);
-  fill.position.set(12, 7, 8);
-  scene.add(fill);
+  const lighting = createStudioLighting(renderer, scene);
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
   camera.up.set(0, 0, 1);
   const root = new THREE.Group();
   scene.add(root);
-  const palette = [0x987bd6, 0x54b5ae, 0x709ed5, 0xc187b5, 0x8fb77b, 0xb49ad9];
-  const materials = palette.map(color => new THREE.MeshStandardMaterial({color, metalness: .12, roughness: .43}));
-  const activeMaterial = new THREE.MeshStandardMaterial({color: 0xe3aa4c, metalness: .1, roughness: .35});
+  const palette = [0x8264bd, 0x2a9297, 0x4e7db9, 0xb06187, 0x719b51, 0x9a86c4];
+  const materials = palette.map(color => new THREE.MeshStandardMaterial({color, metalness: .48, roughness: .3}));
+  const activeMaterial = new THREE.MeshStandardMaterial({color: 0xe7a431, metalness: .55, roughness: .26});
   let model = null, parts = [], motions = [], removalRank = [];
-  let explosionStages = [], exploded = false, explosionCertified = false, assemblyProgress = 0, assemblyZoom = .75;
+  let explosionStages = [], exploded = false, explosionCertified = false, assemblyProgress = 0, assemblyZoom = 1;
   let displayBounds = null;
-  let turn = 0, progress = 0, elevation = .45, zoom = .75;
+  let turn = 0, progress = 0, elevation = .45, zoom = 1;
   let rotating = true, playing = false, dirty = true, onScreen = true;
   let baseRadius = 20, currentLoad = 0, selectedIndex = 0, controller;
   const matrixA = new THREE.Matrix4(), matrixB = new THREE.Matrix4();
@@ -86,9 +85,9 @@ async function start() {
     const angle = THREE.MathUtils.degToRad(turn - 53);
     viewDirection.set(Math.cos(elevation) * Math.cos(angle), Math.cos(elevation) * Math.sin(angle), Math.sin(elevation));
     let radius = baseRadius * zoom;
-    if (exploded) {
-      // Fit the actual projected layout, keeping scattered parts legible
-      // instead of leaving the empty margins of a bounding sphere.
+    if (parts.length) {
+      // Fit projected corners, with a fixed envelope while assembling so the
+      // camera does not jump as parts appear. Exploded parts use their poses.
       viewRight.crossVectors(camera.up, viewDirection).normalize();
       viewUp.crossVectors(viewDirection, viewRight).normalize();
       const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -98,7 +97,8 @@ async function start() {
         const box = part.geometry.boundingBox;
         for (let corner = 0; corner < 8; corner++) {
           fitPoint.set(corner & 1 ? box.max.x : box.min.x, corner & 2 ? box.max.y : box.min.y, corner & 4 ? box.max.z : box.min.z);
-          fitPoint.applyMatrix4(part.matrix).add(root.position);
+          if (exploded) fitPoint.applyMatrix4(part.matrix);
+          fitPoint.add(root.position);
           fitted = Math.max(fitted, fitPoint.dot(viewDirection) + Math.max(Math.abs(fitPoint.dot(viewRight)) / horizontal, Math.abs(fitPoint.dot(viewUp)) / vertical));
         }
       }
@@ -145,6 +145,7 @@ async function start() {
     viewer.dataset.visibleParts = String(remaining);
     viewer.dataset.activePart = motion ? String(motion.part) : "none";
     viewer.dataset.progress = progress.toFixed(2);
+    lighting.updateShadows(displayBounds);
     updatePlaybackButton();
   }
   function extractionMatrix(stage, fraction, target) {
@@ -200,6 +201,7 @@ async function start() {
     viewer.dataset.activePart = active ? String(active.part) : "none";
     viewer.dataset.progress = progress.toFixed(2);
     viewer.dataset.parkedParts = String(completed);
+    lighting.updateShadows(displayBounds);
     updatePlaybackButton();
   }
   function centerView() {
@@ -268,13 +270,16 @@ async function start() {
       explosionCertified = explosionSpec.available !== false && explosionSpec.verification.extractionCertificate?.extractions === explosionSpec.stages.length;
       for (const part of parts) { root.remove(part); part.geometry.dispose(); }
       parts = spec.parts.map((part, index) => {
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(meshBuffer, part.offset, part.vertices * 3), 3));
-        geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(meshBuffer, part.offset + part.vertices * 12, part.vertices * 3), 3));
-        geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(meshBuffer, part.offset + part.vertices * 24, part.indices), 1));
+        const source = new THREE.BufferGeometry();
+        source.setAttribute("position", new THREE.BufferAttribute(new Float32Array(meshBuffer, part.offset, part.vertices * 3), 3));
+        source.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(meshBuffer, part.offset + part.vertices * 12, part.vertices * 3), 3));
+        source.setIndex(new THREE.BufferAttribute(new Uint32Array(meshBuffer, part.offset + part.vertices * 24, part.indices), 1));
+        const geometry = createDisplayGeometry(source);
+        source.dispose();
         geometry.computeBoundingSphere();
         geometry.computeBoundingBox();
         const mesh = new THREE.Mesh(geometry, materials[index % materials.length]);
+        mesh.castShadow = mesh.receiveShadow = true;
         mesh.matrixAutoUpdate = false;
         root.add(mesh);
         return mesh;
@@ -299,7 +304,7 @@ async function start() {
       centerView();
       turn = progress = 0;
       elevation = .45;
-      zoom = slug === "gripper-platform" ? 1 : .75;
+      zoom = 1;
       resize();
       updateSequence();
       updateCamera();
@@ -427,6 +432,8 @@ async function start() {
   });
   canvas.addEventListener("webglcontextrestored", () => {
     if (!model) return;
+    lighting.rebuildEnvironment();
+    lighting.updateShadows(displayBounds);
     viewer.dataset.state = "ready";
     delete viewer.dataset.rendered;
     controls.forEach(control => { control.disabled = false; });
