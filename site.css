@@ -89,11 +89,19 @@ select{appearance:none;border:1px solid #c4c3ce;background-color:white;backgroun
   .viewer-message{font-size:1rem;width:85%}
 }
 
-.assembly-actions{display:flex;align-items:center;gap:.5rem}
+.abstract{max-width:960px;margin:2rem auto;text-align:left}
+.abstract h2{font-size:1.6rem;margin-bottom:.8rem;letter-spacing:-.02em}
+.abstract p{font-size:1.15rem;line-height:1.5;margin:0}
+.assembly-actions{display:flex;align-items:flex-start;gap:.5rem;min-width:0}
+.playback-stack{display:grid;gap:.5rem;min-width:0}
+.playback-stack #explode-view{white-space:normal}
 .assembly-actions .small-button{min-height:46px}
+.viewer-controls .sequence-control,.viewer-controls .rotation-toggle{align-self:start}
 @media(max-width:600px){
   .assembly-actions{display:grid;gap:.4rem}
   .assembly-actions .small-button{min-height:32px;padding:.15rem .5rem;font-size:.95rem}
+  .abstract{margin:1.6rem auto}
+  .abstract p{font-size:1.08rem}
   .rotation-toggle{align-self:start}
 }
 
